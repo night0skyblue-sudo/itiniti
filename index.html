@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>きぶんメモ</title>
+
+<link rel="preconnect"
+href="https://fonts.googleapis.com">
+
+<link rel="preconnect"
+href="https://fonts.gstatic.com"
+crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;700&display=swap"
+rel="stylesheet">
+
+<style>
+
+body{
+    margin:0;
+    padding:20px;
+    font-family:'Zen Maru Gothic',sans-serif;
+    background:linear-gradient(to bottom,#eef7ff,#ffffff);
+    color:#444;
+    transition:.8s;
+    overflow-x:hidden;
+}
+
+.container{
+    max-width:420px;
+    margin:auto;
+    background:white;
+    border-radius:28px;
+    padding:24px 18px 28px;
+    box-shadow:0 8px 24px rgba(0,0,0,.08);
+}
+
+h1{
+    text-align:center;
+    font-size:2rem;
+    color:#5b93cf;
+    margin:0;
+}
+
+.date{
+    text-align:center;
+    margin:10px 0 20px;
+    font-size:1.05rem;
+}
+
+.mood-buttons{
+    display:flex;
+    gap:14px;
+    justify-content:center;
+    margin-bottom:18px;
+}
+
+.mood-btn{
+    width:78px;
+    height:78px;
+    border:none;
+    border-radius:50%;
+    background:#f3f8fc;
+    font-size:2rem;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.mood-btn.active{
+    transform:scale(1.08);
+}
+
+.mood-btn.happy.active{
+    background:#fff1d6;
+    box-shadow:0 0 20px rgba(255,180,80,.7);
+}
+
+.mood-btn.normal.active{
+    background:#e9f7e9;
+    box-shadow:0 0 20px rgba(120,200,120,.55);
+}
+
+.mood-btn.sad.active{
+    background:#edf3ff;
+    box-shadow:0 0 20px rgba(120,160,255,.6);
+}
+
+.preview{
+    height:220px;
+    border-radius:22px;
+    background:#f7fbff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-bottom:18px;
+    overflow:hidden;
+    position:relative;
+}
+
+.preview img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    border-radius:22px;
+    transition:
+        opacity .35s ease,
+        transform .45s ease,
+        filter .45s ease;
+}
+
+.preview.glow{
+    box-shadow:
+        0 0 24px rgba(255,210,120,.6),
+        0 0 48px rgba(255,210,120,.35);
+}
+
+textarea{
+    width:100%;
+    box-sizing:border-box;
+    height:110px;
+    border:3px solid #d8e7f5;
+    border-radius:20px;
+    padding:15px;
+    font-size:1.05rem;
+    resize:none;
+    margin-bottom:18px;
+    font-family:'Zen Maru Gothic',sans-serif;
+}
+
+.main-btn{
+    width:100%;
+    padding:18px;
+    border:none;
+    border-radius:18px;
+    background:#fff4dd;
+    color:#9a6200;
+    font-size:1.1rem;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.3s;
+    box-shadow:0 0 18px rgba(255,190,80,.35);
+}
+
+.main-btn.done{
+    background:#314760;
+    color:#ffcf73;
+}
+
+.sub-btn{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:16px;
+    background:#eef4fa;
+    font-size:1rem;
+    margin-top:12px;
+    cursor:pointer;
+}
+
+.status{
+    width:100%;
+    box-sizing:border-box;
+    padding:16px;
+    border-radius:18px;
+    background:#f3f7fb;
+    text-align:center;
+    font-size:1rem;
+    font-weight:bold;
+    color:#777;
+    margin:16px 0;
+}
+
+.popup{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.4);
+    justify-content:center;
+    align-items:center;
+}
+
+.popup-content{
+    background:white;
+    width:85%;
+    max-height:70%;
+    overflow:auto;
+    padding:20px;
+    border-radius:20px;
+}
+
+.history-card{
+    background:#f4f8fc;
+    border-radius:18px;
+    padding:16px;
+    margin-bottom:14px;
+    color:#333;
+}
+
+.fall-item{
+    position:fixed;
+    top:-30px;
+    font-size:24px;
+    pointer-events:none;
+    z-index:999;
+    animation:fallAnim linear forwards;
+}
+
+@keyframes fallAnim{
+    to{
+        transform:
+        translateY(110vh)
+        rotate(360deg);
+        opacity:0;
+    }
+}
+
+img{
+    user-select:none;
+    -webkit-user-drag:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🗒️ きぶんメモ ✍️</h1>
+
+<div class="date" id="date"></div>
+
+<div class="mood-buttons">
+
+<button class="mood-btn happy"
+onclick="selectMood('happy',this)">
+🙂
+</button>
+
+<button class="mood-btn normal"
+onclick="selectMood('normal',this)">
+😐
+</button>
+
+<button class="mood-btn sad"
+onclick="selectMood('sad',this)">
+🥲
+</button>
+
+</div>
+
+<div class="preview" id="preview">
+<img id="moodImage" src="happy.jpg">
+</div>
+
+<textarea id="memo"
+placeholder="今日の体調やひとことを書いてね"></textarea>
+
+<button class="main-btn"
+id="saveBtn"
+onclick="saveRecord()">
+🌼 登録する ✨
+</button>
+
+<button class="sub-btn"
+onclick="editRecord()">
+✏️ 記録を修正する
+</button>
+
+<div class="status" id="status">
+気分を選んで入力してね
+</div>
+
+<button class="sub-btn"
+onclick="showHistory()">
+📖 きろくを見る
+</button>
+
+</div>
+
+<div class="popup" id="popup">
+
+<div class="popup-content">
+
+<h2>過去のきろく</h2>
+
+<div id="historyList"></div>
+
+<button class="sub-btn"
+onclick="closePopup()">
+閉じる
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+let selectedMood=null;
+let isSaved=false;
+
+function formatDate(){
+
+const now=new Date();
+
+const days=["日","月","火","水","木","金","土"];
+
+return `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日(${days[now.getDay()]})`;
+}
+
+document.getElementById("date").textContent=formatDate();
+
+function getTodayString(){
+return new Date().toLocaleDateString("ja-JP");
+}
+
+function selectMood(mood,btn){
+
+selectedMood=mood;
+
+const img=document.getElementById("moodImage");
+
+const preview=document.getElementById("preview");
+
+document.querySelectorAll(".mood-btn")
+.forEach(b=>{
+b.classList.remove("active");
+});
+
+btn.classList.add("active");
+
+img.style.opacity=0;
+img.style.transform="scale(.96)";
+img.style.filter="blur(4px)";
+
+setTimeout(()=>{
+
+if(mood==="happy"){
+img.src="happy.jpg";
+}
+
+if(mood==="normal"){
+img.src="normal.jpg";
+}
+
+if(mood==="sad"){
+img.src="sad.jpg";
+}
+
+img.style.opacity=1;
+img.style.transform="scale(1)";
+img.style.filter="blur(0px)";
+
+preview.classList.add("glow");
+
+setTimeout(()=>{
+preview.classList.remove("glow");
+},500);
+
+},160);
+}
+
+function saveRecord(){
+
+if(isSaved){
+
+mixEffect();
+return;
+}
+
+const memo=document
+.getElementById("memo")
+.value.trim();
+
+const status=document
+.getElementById("status");
+
+if(!selectedMood){
+
+status.textContent=
+"気分を選んでね";
+return;
+}
+
+if(!memo){
+
+status.textContent=
+"ひとことを書いてね";
+return;
+}
+
+let logs=JSON.parse(
+localStorage.getItem("kibunLogs")
+||"[]"
+);
+
+const today=getTodayString();
+
+const existingIndex=
+logs.findIndex(log=>
+log.date===today
+);
+
+const newData={
+date:today,
+mood:selectedMood,
+memo:memo
+};
+
+if(existingIndex>=0){
+
+logs[existingIndex]=newData;
+
+}else{
+
+logs.push(newData);
+}
+
+localStorage.setItem(
+"kibunLogs",
+JSON.stringify(logs)
+);
+
+isSaved=true;
+
+const saveBtn=
+document.getElementById("saveBtn");
+
+saveBtn.innerHTML=
+"今日もお疲れ様でした";
+
+saveBtn.classList.add("done");
+
+status.textContent=
+"記録を保存しました";
+
+mixEffect();
+}
+
+function editRecord(){
+
+if(!confirm(
+"記録を上書きしますか？"
+)){
+return;
+}
+
+isSaved=false;
+
+const saveBtn=
+document.getElementById("saveBtn");
+
+saveBtn.innerHTML=
+"🌼 登録する ✨";
+
+saveBtn.classList.remove("done");
+
+document.getElementById("status")
+.textContent=
+"修正できます";
+}
+
+function showHistory(){
+
+const logs=JSON.parse(
+localStorage.getItem("kibunLogs")
+||"[]"
+);
+
+const list=
+document.getElementById("historyList");
+
+if(logs.length===0){
+
+list.innerHTML=
+"まだ記録がありません";
+
+}else{
+
+list.innerHTML=logs.map(log=>`
+
+<div class="history-card">
+
+<strong>${log.date}</strong>
+
+<br><br>
+
+${log.mood}
+
+<br><br>
+
+${log.memo}
+
+</div>
+
+`).reverse().join("");
+}
+
+document.getElementById("popup")
+.style.display="flex";
+}
+
+function closePopup(){
+
+document.getElementById("popup")
+.style.display="none";
+}
+
+function mixEffect(){
+
+const items=[
+"🌼","🌻","🏵️",
+"✨","🌟","⭐️"
+];
+
+for(let i=0;i<20;i++){
+
+const item=
+document.createElement("div");
+
+item.className="fall-item";
+
+item.textContent=
+items[Math.floor(
+Math.random()*items.length
+)];
+
+item.style.left=
+Math.random()*100+"vw";
+
+item.style.animationDuration=
+(2+Math.random()*1.5)+"s";
+
+document.body.appendChild(item);
+
+setTimeout(()=>{
+item.remove();
+},4000);
+}
+}
+
+</script>
+
+</body>
+</html>
